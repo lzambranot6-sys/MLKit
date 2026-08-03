@@ -33,6 +33,14 @@ android {
 }
 
 dependencies {
+    def cameraXVersion = "1.5.3"
+    implementation libs.camera.core
+    implementation libs.camera.camera2
+    implementation libs.camera.lifecycle
+    implementation libs.camera.view
+    implementation libs.barcode.scanning
+    implementation libs.firebase.ml.vision
+    implementation libs.firebase.ml.vision.image.label.model
     implementation libs.image.labeling
     implementation libs.face.detection
     implementation libs.text.recognition

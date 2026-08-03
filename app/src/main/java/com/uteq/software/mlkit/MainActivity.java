@@ -19,6 +19,9 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.mlkit.vision.barcode.BarcodeScanner;
+import com.google.mlkit.vision.barcode.BarcodeScanning;
+import com.google.mlkit.vision.barcode.common.Barcode;
 import com.google.mlkit.vision.common.InputImage;
 import com.google.mlkit.vision.face.Face;
 import com.google.mlkit.vision.face.FaceContour;
@@ -47,6 +50,7 @@ public class MainActivity extends AppCompatActivity implements OnSuccessListener
     public Bitmap mSelectedImage;
     public ImageView mImageView;
     public TextView txtResults;
+    BarcodeScanner scanner;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -64,6 +68,8 @@ public class MainActivity extends AppCompatActivity implements OnSuccessListener
         if(checkSelfPermission(Manifest.permission.CAMERA) !=
                 PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{Manifest.permission.CAMERA},100);
+
+        scanner = BarcodeScanning.getClient();
     }
     public void abrirGaleria (View view){
         Intent i = new Intent(Intent.ACTION_PICK,
@@ -247,4 +253,74 @@ public class MainActivity extends AppCompatActivity implements OnSuccessListener
                 })
                 .addOnFailureListener(e -> txtResults.setText("Error: " + e.getMessage()));
     }
+
+    public void QRcodes(View  v) {
+        txtResults.setText("");
+        InputImage image = InputImage.fromBitmap(mSelectedImage, 0);
+
+        scanner.process(image)
+                .addOnSuccessListener(new OnSuccessListener<List<Barcode>>() {
+                    @Override
+                    public void onSuccess(List<Barcode> barcodes) {
+                        for (Barcode barcode : barcodes)
+                            txtResults.append(readCode(barcode) + "\n");
+                    }
+                })
+                .addOnFailureListener(this);
+    }
+
+    public String readCode(Barcode barcode){
+
+        String resultado="";
+        switch (barcode.getValueType()) {
+            case Barcode.TYPE_WIFI:
+                resultado = "ssid: " + barcode.getWifi().getSsid() + "\n" +
+                        "password: " + barcode.getWifi().getPassword();
+                break;
+            case Barcode.TYPE_URL:
+                resultado = "title: " + barcode.getUrl().getTitle() + "\n" +
+                        "url: " + barcode.getUrl().getUrl();
+                break;
+            case Barcode.TYPE_CONTACT_INFO:
+                resultado = "name: " + barcode.getContactInfo().getName().getFormattedName() + "\n" +
+                        "phone: " + barcode.getContactInfo().getPhones().get(0).getNumber();
+                break;
+            case Barcode.TYPE_SMS:
+                resultado = "message: " + barcode.getSms().getMessage() + "\n" +
+                        "number: " + barcode.getSms().getPhoneNumber();
+                break;
+            case Barcode.TYPE_EMAIL:
+                resultado = "email: " + barcode.getEmail().getAddress() + "\n" +
+                        "subject: " + barcode.getEmail().getSubject() + "\n" +
+                        "body: " + barcode.getEmail().getBody();
+                break;
+            case Barcode.TYPE_GEO:
+                resultado = "lat: " + barcode.getGeoPoint().getLat() + "\n" +
+                        "lng: " + barcode.getGeoPoint().getLng();
+                break;
+            case Barcode.TYPE_TEXT:
+                resultado = "text: " + barcode.getDisplayValue();
+                break;
+            case Barcode.TYPE_PRODUCT:
+                resultado = "product: " + barcode.getDisplayValue();
+                break;
+            case Barcode.TYPE_PHONE:
+                resultado = "phone: " + barcode.getPhone().getNumber();
+                break;
+            case Barcode.TYPE_CALENDAR_EVENT:
+                resultado = "event: " + barcode.getCalendarEvent().getSummary();
+                break;
+            case Barcode.TYPE_DRIVER_LICENSE:
+                resultado = "license: " + barcode.getDriverLicense().getLicenseNumber();
+                break;
+            case Barcode.TYPE_UNKNOWN:
+                resultado = "unknown: " + barcode.getRawValue();
+                break;
+            default:
+                resultado = barcode.getRawValue();
+                break;
+        }
+        return resultado;
+    }
+
 }

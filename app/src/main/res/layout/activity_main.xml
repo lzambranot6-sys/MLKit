@@ -70,7 +70,19 @@
         android:textSize="12sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@id/btText"
-        app:layout_constraintEnd_toStartOf="@id/btFace" />
+        app:layout_constraintEnd_toStartOf="@id/btScaner" />
+
+    <Button
+        android:id="@+id/btScaner"
+        android:layout_width="0dp"
+        android:layout_height="55dp"
+        android:layout_margin="6dp"
+        android:onClick="QRcodes"
+        android:text="Scaner"
+        android:textSize="12sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/btFace"
+        app:layout_constraintStart_toEndOf="@id/btPlaca" />
 
     <Button
         android:id="@+id/btFace"
@@ -82,7 +94,7 @@
         android:textSize="12sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/btPlaca" />
+        app:layout_constraintStart_toEndOf="@id/btScaner" />
 
     <ImageView
         android:id="@+id/imageView"
